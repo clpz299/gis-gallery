@@ -77,3 +77,26 @@ knife4j:
   enable: true
   setting:
     language: zh_cn
+
+dem:
+  stac:
+    base-url: "https://stac.dataspace.copernicus.eu/v1"
+    authorization: ""
+  sanchalake:
+    min-lon: 104.2102400623483
+    min-lat: 30.213949648918316
+    max-lon: 104.33772173112914
+    max-lat: 30.347214996420277
+    resolution-meters: 30
+    target-crs: "EPSG:32648"
+    work-dir: "data/dem/sanchalake"
+    osm-path: "src/main/resources/data/osm/sanchalake.osm"
+    osm-relation-id: 13432
+    dem-stac-base-url: "https://earth-search.aws.element84.com/v1"
+    dem-stac-collection: "cop-dem-glo-30"
+    imagery-tile-url: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+    imagery-zoom: 16
+    imagery-format: "png"
+    auto-prepare-on-startup: false
+    auto-prepare-fail-fast: false
+    local-geo-tiff-path: ""

@@ -378,10 +378,21 @@ public final class TileUtils {
      * <p>如后续出现更多类型（例如 GWC 的 EPSG:4326 矩阵），建议上层显式传入 TileMatrixSet。</p>
      */
     private static TileMatrixSet detectMatrixSet(String urlTemplate) {
-        if (urlTemplate.contains("_w/wmts")) {
+        String u = urlTemplate == null ? "" : urlTemplate.toLowerCase(Locale.ROOT);
+        if (u.contains("_w/wmts") || u.contains("tile.openstreetmap.org") || u.contains("opentopomap.org")
+                || u.contains("cartodb-basemaps") || u.contains("arcgisonline.com") || u.contains("/mapserver/tile")
+                || u.contains("tilematrixset=w")) {
             return TileMatrixSet.WEB_MERCATOR;
         }
         return TileMatrixSet.EPSG_4326;
+    }
+
+    public static TileMatrixSet detectMatrixSetPublic(String urlTemplate) {
+        return detectMatrixSet(urlTemplate);
+    }
+
+    public static TileSource httpTileSource(String urlTemplate) {
+        return http(urlTemplate);
     }
 
     /**
@@ -494,6 +505,14 @@ public final class TileUtils {
      */
     public enum OutputFormat {
         PNG((tileImage, out) -> ImageIO.write(tileImage.image(), "png", out)),
+        JPG((tileImage, out) -> {
+            BufferedImage src = tileImage.image();
+            BufferedImage rgb = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = rgb.createGraphics();
+            g.drawImage(src, 0, 0, null);
+            g.dispose();
+            ImageIO.write(rgb, "jpg", out);
+        }),
         TIF(GeoTiffTileWriter.writer());
 
         private final TileImageWriter writer;

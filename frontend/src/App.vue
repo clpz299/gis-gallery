@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import WeatherMap from './components/WeatherMap.vue'
 import TileDownloader from './components/TileDownloader.vue'
 import DemTopography from './components/DemTopography.vue'
+import SanchalakeWaterDemo from './components/SanchalakeWaterDemo.vue'
 
 const currentTab = ref('dem')
 const handleGoHome = () => {
@@ -20,6 +21,7 @@ const handleGoHome = () => {
       <button :class="{ active: currentTab === 'map' }" @click="currentTab = 'map'">Weather Map</button>
       <button :class="{ active: currentTab === 'download' }" @click="currentTab = 'download'">Tile Downloader</button>
       <button :class="{ active: currentTab === 'dem' }" @click="currentTab = 'dem'">3D Terrain Demo</button>
+      <button :class="{ active: currentTab === 'sanchalake' }" @click="currentTab = 'sanchalake'">Sanchalake Demo</button>
     </nav>
 
     <div class="header-search">
@@ -40,6 +42,9 @@ const handleGoHome = () => {
       </div>
       <div v-if="currentTab === 'dem'" class="tab-content">
         <DemTopography @go-home="handleGoHome" />
+      </div>
+      <div v-if="currentTab === 'sanchalake'" class="tab-content">
+        <SanchalakeWaterDemo />
       </div>
     </main>
   </div>
