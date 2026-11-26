@@ -18,7 +18,7 @@
 - **水体可信与好看**：水面不仅是一个平面；需要考虑岸线过渡、深浅变化、流动视觉、反射高光与法线扰动等。
 - **污染扩散可解释**：污染源（点源/面源）在流场作用下的对流-扩散过程，需要可视化呈现，且参数可调、结果可解释。
 
-本项目以 “三岔湖典型湖泊 Demo” 为例，构建了一条从 **DEM/STAC 数据获取 → 预处理 → 端侧 Three.js 三维渲染 → GPU 实时污染对流扩散仿真** 的完整链路。前端渲染与仿真核心在 [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue)，后端预处理核心在 [SanchalakePreprocessService.java](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java)。
+本项目以 “三岔湖典型湖泊 Demo” 为例，构建了一条从 **DEM/STAC 数据获取 → 预处理 → 端侧 Three.js 三维渲染 → GPU 实时污染对流扩散仿真** 的完整链路。前端渲染与仿真核心在 [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue)，后端预处理核心在 [SanchalakePreprocessService.java](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java)。
 
 ### 1.1 影像获取：为什么要做成“后端合成 + 前端裁剪对齐”
 
@@ -29,8 +29,8 @@
 
 因此本项目采用“分工明确”的方案：
 
-1. **后端负责拉瓦片并合成大图**（同时写出 `imagery_meta.json` 记录 tileRange、matrixSet、bboxRequested/bboxActual 等对齐所需信息），实现见 [SanchalakeImageryService.prepareImagery](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakeImageryService.java#L31-L103)
-2. **前端负责按瓦片矩阵全局像素坐标做裁剪**，从合成大图中抠出严格对应 `bboxRequested` 的贴图，确保与 DEM 几何一致（核心实现见 `loadAlignedImageryTexture()`）[SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1914-L1967)
+1. **后端负责拉瓦片并合成大图**（同时写出 `imagery_meta.json` 记录 tileRange、matrixSet、bboxRequested/bboxActual 等对齐所需信息），实现见 [SanchalakeImageryService.prepareImagery](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakeImageryService.java#L31-L103)
+2. **前端负责按瓦片矩阵全局像素坐标做裁剪**，从合成大图中抠出严格对应 `bboxRequested` 的贴图，确保与 DEM 几何一致（核心实现见 `loadAlignedImageryTexture()`）[SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L1914-L1967)
 
 ### 1.2 影像来源与可替换性
 
@@ -73,7 +73,7 @@
 - `dem_meta.json`：包含 grid 与 min/max 等关键元数据，前端用于还原真实高程。
 - `mask.png`：水域掩膜，alpha=255 表示水域，alpha=0 表示非水域。
 
-其中 Step1/Step2 的后端幂等逻辑集中在 [SanchalakePreprocessService](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java)：
+其中 Step1/Step2 的后端幂等逻辑集中在 [SanchalakePreprocessService](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java)：
 
 - Step1 缓存命中条件：`dem_meta.json + dem.f32 + heightmap.png` 均存在且元数据可信（`elevationMin!=0 || elevationMax!=1` 等判定）。
 - Step2 缓存命中条件：`mask.png` 存在。
@@ -122,7 +122,7 @@ npm run dev
 
 ### 2.5 后端配置项（dem.sanchalake）
 
-后端参数由 [SanchalakeProperties.java](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/config/SanchalakeProperties.java) 定义，推荐在 `application.yml` 覆盖（下例是工程常用配置，而非强制）：
+后端参数由 [SanchalakeProperties.java](../../src/main/java/com/example/gisgallery/dem/sanchalake/config/SanchalakeProperties.java) 定义，推荐在 `application.yml` 覆盖（下例是工程常用配置，而非强制）：
 
 ```yaml
 dem:
@@ -153,7 +153,7 @@ dem:
 
 ### 2.6 接口清单（后端编排与资产输出）
 
-后端入口集中在 [SanchalakeDemoController.java](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/api/controller/SanchalakeDemoController.java)，遵循统一响应包装：
+后端入口集中在 [SanchalakeDemoController.java](../../src/main/java/com/example/gisgallery/dem/sanchalake/api/controller/SanchalakeDemoController.java)，遵循统一响应包装：
 
 ```json
 {
@@ -233,7 +233,7 @@ data/dem/sanchalake/
 
 #### 2.8.1 数据流（后端合成 + 前端对齐裁剪）
 
-1. 前端触发影像准备：`POST /api/dem/sanchalake/imagery/prepare`（支持指定 `zoom/format/url`），逻辑见 [prepareImagery](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakeImageryService.java#L31-L103)
+1. 前端触发影像准备：`POST /api/dem/sanchalake/imagery/prepare`（支持指定 `zoom/format/url`），逻辑见 [prepareImagery](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakeImageryService.java#L31-L103)
 2. 后端使用 `TileUtils`：
    - 自动识别 `TileMatrixSet`（WebMercator / EPSG:4326 等）
    - 按 bbox 合并瓦片为单张影像并落地（PNG/JPG/TIF）
@@ -244,8 +244,8 @@ data/dem/sanchalake/
 
 前端实现集中在：
 
-- 资源 URL：`imageryAssetUrl / imageryMetaUrl` [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L151-L170)
-- 对齐裁剪：`loadAlignedImageryTexture()` [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1914-L1967)
+- 资源 URL：`imageryAssetUrl / imageryMetaUrl` [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L151-L170)
+- 对齐裁剪：`loadAlignedImageryTexture()` [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L1914-L1967)
 
 #### 2.8.2 对齐关键：用“瓦片矩阵全局像素坐标”裁剪
 
@@ -259,21 +259,21 @@ data/dem/sanchalake/
 
 对应函数：
 
-- `lonLatToGlobalPixel()`：支持 WebMercator 与 EPSG:4326 等矩阵集 [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1889-L1912)
-- `loadAlignedImageryTexture()`：读取 meta 后进行裁剪 [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1914-L1967)
+- `lonLatToGlobalPixel()`：支持 WebMercator 与 EPSG:4326 等矩阵集 [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L1889-L1912)
+- `loadAlignedImageryTexture()`：读取 meta 后进行裁剪 [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L1914-L1967)
 
 工程要点：
 
-- 贴图只有在 `zoom >= 16` 时启用（降低合成图体积与加载压力），逻辑见 `imageryZoomEnabled` [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L151-L153)
+- 贴图只有在 `zoom >= 16` 时启用（降低合成图体积与加载压力），逻辑见 `imageryZoomEnabled` [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L151-L153)
 - 裁剪窗口必须是有限且正尺寸，否则 fallback 为整图加载
 
 #### 2.8.3 前端贴图策略：可控开关 + 生命周期管理
 
-- 贴图开关：UI 通过 `simulationState.render.showImagery` 控制，统一在 `applyImageryOverlay()` 中应用到 `terrainMaterial.map` [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L265-L277)
+- 贴图开关：UI 通过 `simulationState.render.showImagery` 控制，统一在 `applyImageryOverlay()` 中应用到 `terrainMaterial.map` [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L265-L277)
 - 色彩空间与各向异性：
-  - 影像贴图设置为 `SRGBColorSpace`，并尽可能开启 anisotropy 提升倾斜视角清晰度（见 `loadTexture(kind='color')`）[SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L921-L956)
-- 缓存键：`scenarioId|zoom|format`，避免重复加载/重复贴图（见 `currentImageryKey` 与 `loadedImageryKey`）[SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L175-L177)
-- 资源释放：重建地形或切换贴图时主动 `dispose()` 旧纹理，避免显存持续增长（见 `buildTerrain()` 对 imageryTexture 的处理）[SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L2048-L2075)
+  - 影像贴图设置为 `SRGBColorSpace`，并尽可能开启 anisotropy 提升倾斜视角清晰度（见 `loadTexture(kind='color')`）[SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L921-L956)
+- 缓存键：`scenarioId|zoom|format`，避免重复加载/重复贴图（见 `currentImageryKey` 与 `loadedImageryKey`）[SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L175-L177)
+- 资源释放：重建地形或切换贴图时主动 `dispose()` 旧纹理，避免显存持续增长（见 `buildTerrain()` 对 imageryTexture 的处理）[SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L2048-L2075)
 
 #### 2.8.4 影像贴图最常见问题与排查
 
@@ -310,7 +310,7 @@ Step1 的核心是：按给定 bbox（WGS84）在 STAC 中检索 DEM，选择最
 - 选择策略：按 item properties 的 `datetime` 取最新。
 - 资产 href 归一化：支持 `s3://bucket/key` 转 `https://bucket.s3.amazonaws.com/key`。
 
-相关实现可参考 [downloadCopernicusDem](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L206-L275)。
+相关实现可参考 [downloadCopernicusDem](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L206-L275)。
 
 ### 3.2 Step1：按目标网格重采样（GeoTIFF → GridSpec）
 
@@ -323,7 +323,7 @@ Step1 的核心是：按给定 bbox（WGS84）在 STAC 中检索 DEM，选择最
   - `worldToGrid` 得到 `gc.x/gc.y`
   - 越界或非有限值写 NaN
 
-对应实现可参考 [sampleDemToGrid](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L277-L325)。
+对应实现可参考 [sampleDemToGrid](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L277-L325)。
 
 ### 3.3 Step1：产物编码（F32 + 高度图 PNG + 元数据）
 
@@ -335,12 +335,12 @@ Step1 的核心是：按给定 bbox（WGS84）在 STAC 中检索 DEM，选择最
 
 对应实现可参考：
 
-- [writeF32LittleEndian](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L374-L385)
-- Step1 中的 `meta` 输出 [step1GenerateHeightmap](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L72-L142)
+- [writeF32LittleEndian](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L374-L385)
+- Step1 中的 `meta` 输出 [step1GenerateHeightmap](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L72-L142)
 
 ### 3.4 前端：用高度图构建三维地形网格
 
-前端在 [buildTerrain](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1969-L2077) 中完成：
+前端在 [buildTerrain](../../frontend/src/components/SanchalakeWaterDemo.vue#L1969-L2077) 中完成：
 
 1. 拉取 `dem_meta.json`，读取 `width/height/cellSize/min/max/crs/minX/minY/...`。
 2. 读取 `heightmap.png` 像素（RG 16bit），再反解为真实高程：
@@ -378,7 +378,7 @@ const z = min + t * (max - min)
 
 ### 4.1 水域 mask：从 OSM multipolygon 到 PNG
 
-后端 Step2 在 [step2GenerateWaterMask](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L144-L204) 中完成：
+后端 Step2 在 [step2GenerateWaterMask](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L144-L204) 中完成：
 
 - 从本地 OSM PBF/OSM 文件读取 `relationId` 对应的 multipolygon 几何。
 - `EPSG:4326 -> targetCrs` 做一次几何变换（JTS.transform）。
@@ -398,8 +398,8 @@ const z = min + t * (max - min)
 
 对应实现可参考：
 
-- height-field 构建 [buildWaterHeightFieldTexture](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L978-L1046)
-- 水面高度公式（顶点阶段）[createWebGLHeightfieldWater](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L2170-L2298)
+- height-field 构建 [buildWaterHeightFieldTexture](../../frontend/src/components/SanchalakeWaterDemo.vue#L978-L1046)
+- 水面高度公式（顶点阶段）[createWebGLHeightfieldWater](../../frontend/src/components/SanchalakeWaterDemo.vue#L2170-L2298)
 
 ### 4.3 岸线平滑与描边：Bezier + SDF mask
 
@@ -415,7 +415,7 @@ const z = min + t * (max - min)
 3. 用二次贝塞尔在 canvas 上绘制平滑曲线，并合成；
 4. 从合成 mask 构造 signed-distance 并 smoothstep 得到 feather alpha。
 
-对应实现可参考 [buildBezierShoreTextures](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1710-L1862)。
+对应实现可参考 [buildBezierShoreTextures](../../frontend/src/components/SanchalakeWaterDemo.vue#L1710-L1862)。
 
 ### 4.4 水面动态：WebGL ping-pong 高度场
 
@@ -427,8 +427,8 @@ const z = min + t * (max - min)
 
 对应实现可参考：
 
-- 初始化 [initWaterSimulation](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1613-L1685)
-- 每帧更新 [updateWaterSimulation](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1686-L1708)
+- 初始化 [initWaterSimulation](../../frontend/src/components/SanchalakeWaterDemo.vue#L1613-L1685)
+- 每帧更新 [updateWaterSimulation](../../frontend/src/components/SanchalakeWaterDemo.vue#L1686-L1708)
 
 ### 4.5 反射与高光：场景颜色抓取 + Fresnel
 
@@ -439,12 +439,12 @@ const z = min + t * (max - min)
 
 对应实现可参考：
 
-- 反射 RT 管理 [ensureWaterSceneColorTargets](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1508-L1535)
-- 渲染反射 [renderWaterSceneReflections](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1536-L1559)
+- 反射 RT 管理 [ensureWaterSceneColorTargets](../../frontend/src/components/SanchalakeWaterDemo.vue#L1508-L1535)
+- 渲染反射 [renderWaterSceneReflections](../../frontend/src/components/SanchalakeWaterDemo.vue#L1536-L1559)
 
 ### 4.6 工程落地参数表（水面 shader / 仿真）
 
-水面相关的核心参数集中在 [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue) 顶部常量与 `waterUniforms`：
+水面相关的核心参数集中在 [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue) 顶部常量与 `waterUniforms`：
 
 | 参数                              |   默认值 | 说明                      |
 | ------------------------------- | ----: | ----------------------- |
@@ -490,8 +490,8 @@ const z = min + t * (max - min)
 
 关键实现可参考：
 
-- [createGaussianTextureForSource](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L488-L518)
-- [createAdditiveCompositeTexture](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L520-L541)
+- [createGaussianTextureForSource](../../frontend/src/components/SanchalakeWaterDemo.vue#L488-L518)
+- [createAdditiveCompositeTexture](../../frontend/src/components/SanchalakeWaterDemo.vue#L520-L541)
 
 ### 5.2 坐标映射：lon/lat → 投影坐标 → 局部坐标 → UV
 
@@ -501,7 +501,7 @@ const z = min + t * (max - min)
 2. 用 `localX = projX - originX`、`localY = projY - originY`
 3. 用 `u = localX / worldW`、`v = localY / worldH`
 
-项目中实现了 `EPSG:3857` 与 `EPSG:326xx(UTM)` 的投影，并在 [projectLonLatToCrs](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L436-L444) 中按 `demMeta.crs` 自动选择。
+项目中实现了 `EPSG:3857` 与 `EPSG:326xx(UTM)` 的投影，并在 [projectLonLatToCrs](../../frontend/src/components/SanchalakeWaterDemo.vue#L436-L444) 中按 `demMeta.crs` 自动选择。
 
 这是一个典型踩坑点：如果 DEM 是 UTM，但仍用 WebMercator 投影，`localX/localY` 量级不匹配会导致 UV 越界 clamp，进而污染纹理采样为 0，画面看起来 “污染无效”。
 
@@ -513,7 +513,7 @@ const z = min + t * (max - min)
 - `duv = (flow * flowSpeed * dt) / worldSize`；
 - 用双线性采样从上一帧浓度纹理取值，提升稳定性并减轻网格效应。
 
-关键 shader 实现位于 [initPollutionSimulation](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L584-L794) 的 `pollutionSimAdvectMaterial`。
+关键 shader 实现位于 [initPollutionSimulation](../../frontend/src/components/SanchalakeWaterDemo.vue#L584-L794) 的 `pollutionSimAdvectMaterial`。
 
 ### 5.4 GPU 扩散（Diffusion）：5 点拉普拉斯差分
 
@@ -530,7 +530,7 @@ C' = C + αx(CE + CW - 2C) + αy(CN + CS - 2C)
 - 依据 `dx = worldW / res`、`dy = worldH / res` 计算 dt 上限；
 - 若 dt 过大则 clamp 并输出提示（`ui.pollution.lastStability`）。
 
-对应实现可参考 [updatePollutionSimulation](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L835-L919)。
+对应实现可参考 [updatePollutionSimulation](../../frontend/src/components/SanchalakeWaterDemo.vue#L835-L919)。
 
 ### 5.5 渲染集成：Turbo 色谱 + log/pow 非线性映射 + 透明度策略
 
@@ -540,7 +540,7 @@ C' = C + αx(CE + CW - 2C) + αy(CN + CS - 2C)
 - 色谱使用 `turbo()`（感知均匀、适合浓度表达）。
 - alpha 随浓度增加而增强，并且受水域 mask 与岸线 feather 约束，避免溢出到陆地。
 
-对应实现可参考水面 fragment shader 片段 [createWebGLHeightfieldWater](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L2299-L2460)。
+对应实现可参考水面 fragment shader 片段 [createWebGLHeightfieldWater](../../frontend/src/components/SanchalakeWaterDemo.vue#L2299-L2460)。
 
 ### 5.6 工程落地参数表（污染对流-扩散）
 
@@ -575,12 +575,12 @@ C' = C + αx(CE + CW - 2C) + αy(CN + CS - 2C)
 
 对应实现可参考：
 
-- API 调用与状态管理 [apiJson](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L212-L225)
-- Step1/Step2 等按钮逻辑 [step1](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L284-L293)、[step2](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L295-L303)
+- API 调用与状态管理 [apiJson](../../frontend/src/components/SanchalakeWaterDemo.vue#L212-L225)
+- Step1/Step2 等按钮逻辑 [step1](../../frontend/src/components/SanchalakeWaterDemo.vue#L284-L293)、[step2](../../frontend/src/components/SanchalakeWaterDemo.vue#L295-L303)
 
 ### 6.1.1 actions 的工程含义（前后端协同约定）
 
-actions 由后端在 [computeActions](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/api/controller/SanchalakeDemoController.java#L122-L140) 计算，代表当前 scenario “缺什么产物、允许做什么”：
+actions 由后端在 [computeActions](../../src/main/java/com/example/gisgallery/dem/sanchalake/api/controller/SanchalakeDemoController.java#L122-L140) 计算，代表当前 scenario “缺什么产物、允许做什么”：
 
 - `STEP1_HEIGHTMAP`：缺 DEM 产物（dem\_meta/dem\_f32/heightmap）
 - `STEP2_WATER_MASK`：缺水域 mask
@@ -599,8 +599,8 @@ actions 由后端在 [computeActions](file:///Documents/creative_work/gis-galler
 
 对应实现可参考：
 
-- [getWaterGeometryProfile](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L1321-L1346)
-- [maybeRebuildWaterForView](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L2472-L2485)
+- [getWaterGeometryProfile](../../frontend/src/components/SanchalakeWaterDemo.vue#L1321-L1346)
+- [maybeRebuildWaterForView](../../frontend/src/components/SanchalakeWaterDemo.vue#L2472-L2485)
 
 ### 6.3 可扩展方向
 
@@ -629,20 +629,20 @@ actions 由后端在 [computeActions](file:///Documents/creative_work/gis-galler
 - **DEM 全黑 / 高程范围异常**
   - 现象：`elevationMin=0 & elevationMax=1`，高度图看似正常但实际高程全丢失。
   - 解决：后端采样必须读取原始像元值并计算真实 min/max，同时做坏缓存失效（Step1 meta suspicious 判定）。
-  - 参考实现：Step1 `isSuspiciousDemMeta()` [SanchalakePreprocessService](file:///Documents/creative_work/gis-gallery/src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L353-L358)。
+  - 参考实现：Step1 `isSuspiciousDemMeta()` [SanchalakePreprocessService](../../src/main/java/com/example/gisgallery/dem/sanchalake/application/service/SanchalakePreprocessService.java#L353-L358)。
 - **污染扩散无响应（最常见）**
   - 现象：点击启动后无变化，浓度纹理全 0。
   - 根因：DEM 的 CRS 是 `EPSG:326xx`（UTM）却按 `EPSG:3857` 投影，导致 UV 越界。
   - 解决：按 `demMeta.crs` 自动选择投影（UTM/WebMercator），并输出 source 的 uvError 便于诊断。
-  - 参考实现：`projectLonLatToCrs()` 与 `computePollutionSourceMappings()` [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L436-L487)。
+  - 参考实现：`projectLonLatToCrs()` 与 `computePollutionSourceMappings()` [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L436-L487)。
 - **水面黢黑**
   - 原因：ShaderMaterial 不会自动吃场景灯光。
   - 解决：在水面 shader 内显式引入 `uSunDir/uSunIntensity/uAmbientIntensity` 并实现光照项。
-  - 参考：水面 fragment shader [createWebGLHeightfieldWater](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L2299-L2460)。
+  - 参考：水面 fragment shader [createWebGLHeightfieldWater](../../frontend/src/components/SanchalakeWaterDemo.vue#L2299-L2460)。
 - **纹理上下颠倒 / UV 不一致**
   - 原因：不同 Texture 类型、RenderTarget、CanvasTexture 的 `flipY` 默认行为不同。
   - 解决：对所有纹理加载与创建明确设置 `flipY`（项目约定：大多数贴图 flipY=true，RT 输出通常 flipY=false）。
-  - 参考：`loadTexture()` 与各类 DataTexture/RenderTarget 构造 [SanchalakeWaterDemo.vue](file:///Documents/creative_work/gis-gallery/frontend/src/components/SanchalakeWaterDemo.vue#L921-L957)。
+  - 参考：`loadTexture()` 与各类 DataTexture/RenderTarget 构造 [SanchalakeWaterDemo.vue](../../frontend/src/components/SanchalakeWaterDemo.vue#L921-L957)。
 
 ### 7.3 性能验收指标（落地可量化）
 

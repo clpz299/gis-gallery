@@ -57,6 +57,9 @@ let selectedLayer = null
 let geoJsonLayer = null
 let demPreviewOverlay = null
 let backendTimer = null
+let backendProbeCount = 0
+const BACKEND_PROBE_INTERVAL = 3000
+const BACKEND_PROBE_MAX = 5
 let scene = null
 let camera = null
 let renderer = null
@@ -337,13 +340,31 @@ const checkBackendOnce = async () => {
   }
 }
 
+const stopBackendProbe = () => {
+  if (backendTimer) {
+    clearInterval(backendTimer)
+    backendTimer = null
+  }
+}
+
 const startBackendProbe = async () => {
   backendChecking.value = true
+  stopBackendProbe()
+  backendProbeCount = 0
   await checkBackendOnce()
-  if (!backendOnline.value) {
-    showError('后端服务不可用')
-    backendTimer = setInterval(checkBackendOnce, 3000)
-  }
+  if (backendOnline.value) return
+  showError('后端服务不可用')
+  // 有限次重试，避免后端未启动时无限轮询导致控制台持续报错
+  backendTimer = setInterval(async () => {
+    await checkBackendOnce()
+    backendProbeCount += 1
+    if (backendOnline.value) {
+      showError('')
+      stopBackendProbe()
+    } else if (backendProbeCount >= BACKEND_PROBE_MAX) {
+      stopBackendProbe()
+    }
+  }, BACKEND_PROBE_INTERVAL)
 }
 
 const isTiffArrayBuffer = (arrayBuffer) => {
@@ -847,7 +868,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  if (backendTimer) clearInterval(backendTimer)
+  stopBackendProbe()
   if (map) map.remove()
   if (animationId) cancelAnimationFrame(animationId)
   if (terrainMesh) {

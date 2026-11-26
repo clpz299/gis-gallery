@@ -4,8 +4,12 @@ import WeatherMap from './components/WeatherMap.vue'
 import TileDownloader from './components/TileDownloader.vue'
 import DemTopography from './components/DemTopography.vue'
 import SanchalakeWaterDemo from './components/SanchalakeWaterDemo.vue'
+import ElectronicFenceDemo from './modules/electronic-fence/pages/ElectronicFenceDemo.vue'
+import FloodAnalysisDemo from './modules/flood-analysis/pages/FloodAnalysisDemo.vue'
 
-const currentTab = ref('dem')
+const TABS = ['map', 'download', 'dem', 'sanchalake', 'fence', 'flood']
+const initialTab = new URLSearchParams(window.location.search).get('tab')
+const currentTab = ref(TABS.includes(initialTab) ? initialTab : 'dem')
 const handleGoHome = () => {
   currentTab.value = 'map'
 }
@@ -22,6 +26,8 @@ const handleGoHome = () => {
       <button :class="{ active: currentTab === 'download' }" @click="currentTab = 'download'">Tile Downloader</button>
       <button :class="{ active: currentTab === 'dem' }" @click="currentTab = 'dem'">3D Terrain Demo</button>
       <button :class="{ active: currentTab === 'sanchalake' }" @click="currentTab = 'sanchalake'">Sanchalake Demo</button>
+      <button :class="{ active: currentTab === 'fence' }" @click="currentTab = 'fence'">Electronic Fence</button>
+      <button :class="{ active: currentTab === 'flood' }" @click="currentTab = 'flood'">Flood Evacuation</button>
     </nav>
 
     <div class="header-search">
@@ -45,6 +51,12 @@ const handleGoHome = () => {
       </div>
       <div v-if="currentTab === 'sanchalake'" class="tab-content">
         <SanchalakeWaterDemo />
+      </div>
+      <div v-if="currentTab === 'fence'" class="tab-content">
+        <ElectronicFenceDemo />
+      </div>
+      <div v-if="currentTab === 'flood'" class="tab-content">
+        <FloodAnalysisDemo />
       </div>
     </main>
   </div>

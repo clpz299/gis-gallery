@@ -39,3 +39,36 @@ frontend/dist/
 ### output ###
 outputs
 data
+graphify-out
+
+
+### AI工具相关 .* ####
+.continue
+.agent
+.claude
+.codebuddy
+.codegraph
+.code
+.cursor
+.dbg
+.gemini
+.github
+.kiro
+.mvn
+.opencode
+.roo
+.trae
+.windsurf
+.qoder
+.codex
+
+### macOS ###
+.DS_Store
+
+### 依赖 / 构建产物 ###
+node_modules/
+single-demos/electronic-fence-electron-maplibre/dist-web/
+single-demos/electronic-fence-electron-maplibre/release/
+
+### 本地验证产物 ###
+flood-verify/
